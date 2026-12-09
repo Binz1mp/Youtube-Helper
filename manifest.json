@@ -1,23 +1,26 @@
 {
   "name": "Youtube Helper",
   "description": "Sometimes you may want to remove or disable some related videos and see comments first. This does that.",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "manifest_version": 3,
   "default_locale": "en",
   "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
+      "js": ["settings.js", "script_main/function_shortstonormal.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
       "js": [
-        "settings.js",
         "script_main/content-script.js",
         "script_main/button_removerightblank.js",
         "script_main/button_hover.js",
         "script_main/function_captions.js",
         "script_main/button_pip.js",
         "script_main/button_top.js",
-        "script_main/function_makeitless.js",
-        "script_main/function_shortstonormal.js"
+        "script_main/function_makeitless.js"
       ],
       "css" : ["css_main/style-injector.css"]
     }

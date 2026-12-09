@@ -31,7 +31,7 @@ After updating or reloading the extension, refresh your open YouTube tabs once t
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`.
 
-No build step is required.
+No build step is required. To run the tests, see [tests/README.md](tests/README.md).
 
 ## Demo
 
