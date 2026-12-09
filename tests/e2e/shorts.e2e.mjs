@@ -6,9 +6,9 @@
 // and one it doesn't ("normal"). It finds them by trying fresh profiles, and each
 // check runs on a copy so the saved cookies stay the same.
 //
-// Usage (from tests/): npm install, then npm run e2e
-// Environment: CHROME_PATH, EXTENSION_PATH (another copy of the extension),
-// SHORT_A and SHORT_B (IDs of two public Shorts)
+// Usage: pnpm e2e (builds dist/ first)
+// Environment: CHROME_PATH, EXTENSION_PATH (another copy of the extension; the
+// default is dist/), SHORT_A and SHORT_B (IDs of two public Shorts)
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
 import os from "node:os";
@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const EXTENSION = path.resolve(process.env.EXTENSION_PATH || path.join(here, "../.."));
+const EXTENSION = path.resolve(process.env.EXTENSION_PATH || path.join(here, "../../dist"));
 const PROFILES = path.join(here, ".profiles");
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const A = process.env.SHORT_A || "zm7tGrK-bsk";
@@ -152,6 +152,9 @@ async function checkNormalProfile(profile) {
       buttons = await page.evaluate(() => document.querySelectorAll("#youtube-helper-actions button").length).catch(() => 0);
     }
     check("normal: the viewing tools still load next to the document_start script", buttons > 0, `buttons=${buttons}`);
+    // Loading the extension counts as an install, so the background opens the update notes.
+    const pages = (await browser.pages()).map((tab) => tab.url());
+    check("install: 업데이트 노트 탭이 열린다", pages.some((url) => /\/updatenote\/update_(en|ko)\.html$/.test(url)), pages.join(" "));
   });
 }
 

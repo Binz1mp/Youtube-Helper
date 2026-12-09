@@ -7,7 +7,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const SCRIPT = process.env.SCRIPT || new URL("../script_main/function_shortstonormal.js", import.meta.url);
+const SCRIPT = process.env.SCRIPT || new URL("../public/script_main/function_shortstonormal.js", import.meta.url);
 const code = fs.readFileSync(SCRIPT, "utf8");
 const ORIGIN = "https://www.youtube.com";
 const A = "AAAAAAAAAAA";

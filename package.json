@@ -1,0 +1,23 @@
+{
+  "name": "youtube-helper",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.1.2",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p scripts",
+    "build": "pnpm typecheck && node scripts/build.ts",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "e2e": "pnpm build && node tests/e2e/shorts.e2e.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "puppeteer-core": "^26.0.0",
+    "typescript": "^7.0.2"
+  }
+}

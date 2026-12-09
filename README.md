@@ -27,11 +27,13 @@ After updating or reloading the extension, refresh your open YouTube tabs once t
 
 ## Install from source
 
-1. Clone or download this repository. Extract it if downloaded as a ZIP.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the folder containing `manifest.json`.
+You need Node.js 22.18 or newer and pnpm.
 
-No build step is required. To run the tests, see [tests/README.md](tests/README.md).
+1. Clone this repository and run `pnpm install`.
+2. Run `pnpm build`. It type-checks the code, writes the extension to `dist/`, and writes a ZIP for the Chrome Web Store to `release/`.
+3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `dist` folder.
+
+After you change the code, run `pnpm build` again and reload the extension. To run the tests, see [tests/README.md](tests/README.md).
 
 ## Demo
 
