@@ -177,11 +177,26 @@ async function checkNormalProfile(profile) {
   });
 }
 
-// Runs in its own browser because it turns Shorts conversion off.
+// Runs in its own browser because it changes settings. The YouTube tab is open
+// before the popup changes anything: each content bundle keeps its own copy of
+// the settings and must follow the change without a reload.
 async function checkPopup(profile) {
   await withCopy("popup", profile, async (browser) => {
     const worker = await browser.waitForTarget(
       (target) => target.type() === "service_worker" && target.url().startsWith("chrome-extension://"), { timeout: 10000 });
+    const { page: youtube } = await open(browser, `https://www.youtube.com/watch?v=${A}`);
+    // The YouTube tab goes to the background below, where animation frames stop, so poll on a timer.
+    const youtubeIs = (fn, ...args) => youtube.waitForFunction(fn, { timeout: 15000, polling: 100 }, ...args).then(() => true, () => false);
+    await youtubeIs(() => document.querySelector("#youtube-helper-actions .related_collapse_button")?.disabled === false);
+    // content-start converts Shorts links; turning the setting off has to restore them.
+    await youtube.evaluate((id) => {
+      const link = document.createElement("a");
+      link.id = "yh-e2e-short-link";
+      link.href = `/shorts/${id}`;
+      document.body.append(link);
+    }, A);
+    const converted = await youtubeIs((id) => document.querySelector("#yh-e2e-short-link")?.getAttribute("href")?.includes(`/watch?v=${id}`), A);
+
     const popup = await browser.newPage();
     await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`, { waitUntil: "domcontentloaded" });
     await popup.waitForFunction(() => document.querySelector("#shorts-as-videos")?.disabled === false, { timeout: 10000 });
@@ -189,16 +204,27 @@ async function checkPopup(profile) {
       label: document.querySelector("#shorts-label")?.textContent?.trim() ?? "",
       checked: document.querySelector("#shorts-as-videos")?.checked,
     }));
-    await popup.evaluate(() => document.querySelector("#shorts-as-videos").click());
-    // Saving disables the switch until the value is written.
-    await popup.waitForFunction(() => {
-      const input = document.querySelector("#shorts-as-videos");
-      return input.disabled === false && input.checked === false;
-    }, { timeout: 10000 });
+    // Saving disables a switch until the value is written.
+    const toggle = async (selector, checked) => {
+      await popup.evaluate((selector) => document.querySelector(selector).click(), selector);
+      await popup.waitForFunction((selector, checked) => {
+        const input = document.querySelector(selector);
+        return input.disabled === false && input.checked === checked;
+      }, { timeout: 10000 }, selector, checked);
+    };
+
+    await toggle("#shorts-as-videos", false);
+    const restored = await youtubeIs((id) => document.querySelector("#yh-e2e-short-link")?.getAttribute("href") === `/shorts/${id}`, A);
+    check("popup: 열린 YouTube 탭의 Shorts 링크 변환이 바로 꺼진다 (content-start)", state.label !== "" && state.checked === true && converted && restored,
+      `label="${state.label}" checkedBefore=${state.checked} converted=${converted} restored=${restored}`);
+
+    await toggle("#hide-related", true);
+    const hidden = await youtubeIs(() => Boolean(document.querySelector("ytd-watch-flexy #related.yh-related-hidden")));
+    check("popup: 열린 YouTube 탭에 관련 영상 숨기기가 바로 반영된다 (content-main)", hidden, `hidden=${hidden}`);
+
     const { page } = await open(browser, `https://www.youtube.com/shorts/${A}`);
     const stayed = await stays(page, shortsRe(A), 6000);
-    check("popup: 설정 스위치가 켜지고, Shorts 변환을 끄면 Shorts가 남는다", state.label !== "" && state.checked === true && stayed,
-      `label="${state.label}" checkedBefore=${state.checked} url=${page.url()}`);
+    check("popup: Shorts 변환을 끈 뒤 새로 연 Shorts는 Shorts 플레이어에 남는다", stayed, `url=${page.url()}`);
   });
 }
 

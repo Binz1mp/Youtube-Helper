@@ -76,6 +76,27 @@ test("예전 YouTube 설정을 한 번 옮긴다", async () => {
   assert.deepEqual(chrome.setCalls, [{ hideRelated: 1, captionScale: 150 }]);
 });
 
+// The usual upgrade: 2.0.x saved settings but never removed the old keys.
+test("저장된 값이 예전 localStorage 값보다 우선하고, 없는 키만 옮긴다", async () => {
+  const { module, chrome } = load({
+    stored: { hideRelated: 0 },
+    legacy: { related_display: "display_none", caption_scale: "150" },
+  });
+  const settings = module.createSettings();
+  await settings.ready;
+  assert.equal(settings.get("hideRelated"), 0);
+  assert.equal(settings.get("captionScale"), 150);
+  assert.deepEqual(chrome.setCalls, [{ captionScale: 150 }]);
+});
+
+test("YouTube가 아닌 곳(팝업)은 예전 값을 옮기지 않는다", async () => {
+  const { module, chrome } = load({ hostname: "abcdefghijklmnop", legacy: { related_display: "display_none" } });
+  const settings = module.createSettings();
+  await settings.ready;
+  assert.equal(settings.get("hideRelated"), 0);
+  assert.deepEqual(chrome.setCalls, []);
+});
+
 test("captionScale은 범위 안으로 자르고 10 단위로 맞춘다", async () => {
   const { module } = load();
   const settings = module.createSettings();
