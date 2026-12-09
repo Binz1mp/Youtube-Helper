@@ -8,12 +8,13 @@
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["settings.js", "script_main/function_shortstonormal.js"],
+      "js": ["content-start.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://www.youtube.com/*"],
       "js": [
+        "settings.js",
         "script_main/content-script.js",
         "script_main/button_removerightblank.js",
         "script_main/button_hover.js",

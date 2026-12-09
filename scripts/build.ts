@@ -14,6 +14,7 @@ const release = path.join(root, "release");
 const ENTRIES: Record<string, string> = {
   "background.js": "src/background.ts",
   "popup.js": "src/popup/popup.ts",
+  "content-start.js": "src/content/start.ts",
 };
 
 function listFiles(dir: string, base = dir): string[] {

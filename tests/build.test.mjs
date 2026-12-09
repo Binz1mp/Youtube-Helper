@@ -62,6 +62,12 @@ test("번들은 minify되고 source map이 없다", () => {
   assert.deepEqual(listFiles(dist).filter((file) => file.endsWith(".map")), []);
 });
 
+test("Shorts 번들이 document_start에서 실행된다", () => {
+  const [first] = manifest.content_scripts;
+  assert.deepEqual(first.js, ["content-start.js"]);
+  assert.equal(first.run_at, "document_start");
+});
+
 test("popup.html은 팝업 번들 하나만 불러온다", () => {
   const html = fs.readFileSync(path.join(dist, "popup.html"), "utf8");
   const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);

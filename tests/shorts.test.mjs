@@ -1,14 +1,17 @@
-// Simulation tests for script_main/function_shortstonormal.js.
+// Simulation tests for src/content/shorts.ts.
 // A fake tab models full page loads (with YouTube's server bounce of /watch to
 // /shorts/), YouTube's in-page app navigation (yt-navigate / -start / -finish),
 // history traversal and per-tab sessionStorage / per-origin localStorage.
-// Usage: node --test "tests/*.test.mjs"   (SCRIPT=<path> tests another copy of the script)
-import fs from "node:fs";
+// Usage: pnpm test   (SCRIPT=<path> tests another copy of the module)
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 
-const SCRIPT = process.env.SCRIPT || new URL("../public/script_main/function_shortstonormal.js", import.meta.url);
-const code = fs.readFileSync(SCRIPT, "utf8");
+const SCRIPT = process.env.SCRIPT || fileURLToPath(new URL("../src/content/shorts.ts", import.meta.url));
+const { outputFiles } = await build({ entryPoints: [SCRIPT], bundle: true, format: "iife", globalName: "__shorts", write: false });
+// The harness passes the fake settings in as globalThis.youtubeHelperSettings.
+const code = `${outputFiles[0].text}\n__shorts.startShorts(globalThis.youtubeHelperSettings);`;
 const ORIGIN = "https://www.youtube.com";
 const A = "AAAAAAAAAAA";
 const B = "BBBBBBBBBBB";
