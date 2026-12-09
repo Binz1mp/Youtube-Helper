@@ -19,8 +19,7 @@
         "script_main/button_hover.js",
         "script_main/function_captions.js",
         "script_main/button_pip.js",
-        "script_main/button_top.js",
-        "script_main/function_makeitless.js"
+        "script_main/button_top.js"
       ],
       "css" : ["css_main/style-injector.css"]
     }
