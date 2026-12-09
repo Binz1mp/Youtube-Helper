@@ -158,6 +158,31 @@ async function checkNormalProfile(profile) {
   });
 }
 
+// Runs in its own browser because it turns Shorts conversion off.
+async function checkPopup(profile) {
+  await withCopy("popup", profile, async (browser) => {
+    const worker = await browser.waitForTarget(
+      (target) => target.type() === "service_worker" && target.url().startsWith("chrome-extension://"), { timeout: 10000 });
+    const popup = await browser.newPage();
+    await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`, { waitUntil: "domcontentloaded" });
+    await popup.waitForFunction(() => document.querySelector("#shorts-as-videos")?.disabled === false, { timeout: 10000 });
+    const state = await popup.evaluate(() => ({
+      label: document.querySelector("#shorts-label")?.textContent?.trim() ?? "",
+      checked: document.querySelector("#shorts-as-videos")?.checked,
+    }));
+    await popup.evaluate(() => document.querySelector("#shorts-as-videos").click());
+    // Saving disables the switch until the value is written.
+    await popup.waitForFunction(() => {
+      const input = document.querySelector("#shorts-as-videos");
+      return input.disabled === false && input.checked === false;
+    }, { timeout: 10000 });
+    const { page } = await open(browser, `https://www.youtube.com/shorts/${A}`);
+    const stayed = await stays(page, shortsRe(A), 6000);
+    check("popup: 설정 스위치가 켜지고, Shorts 변환을 끄면 Shorts가 남는다", state.label !== "" && state.checked === true && stayed,
+      `label="${state.label}" checkedBefore=${state.checked} url=${page.url()}`);
+  });
+}
+
 async function checkBouncedProfile(profile) {
   await withCopy("bounced", profile, async (browser) => {
     const { page, counter } = await open(browser, `https://www.youtube.com/shorts/${A}`);
@@ -199,8 +224,10 @@ async function checkBouncedProfile(profile) {
 }
 
 const profiles = await ensureProfiles();
-if (profiles.normal) await checkNormalProfile(profiles.normal);
-else skip("normal profile checks", `no profile YouTube leaves alone in ${PROFILE_ATTEMPTS} tries`);
+if (profiles.normal) {
+  await checkNormalProfile(profiles.normal);
+  await checkPopup(profiles.normal);
+} else skip("normal profile checks", `no profile YouTube leaves alone in ${PROFILE_ATTEMPTS} tries`);
 if (profiles.bounced) await checkBouncedProfile(profiles.bounced);
 else skip("bounced profile checks", `YouTube bounced none of ${PROFILE_ATTEMPTS} fresh profiles; it may have ended the experiment`);
 

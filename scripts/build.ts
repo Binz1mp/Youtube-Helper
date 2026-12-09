@@ -13,6 +13,7 @@ const release = path.join(root, "release");
 // dist file -> entry point. Every bundle is an IIFE: content scripts can't be ES modules.
 const ENTRIES: Record<string, string> = {
   "background.js": "src/background.ts",
+  "popup.js": "src/popup/popup.ts",
 };
 
 function listFiles(dir: string, base = dir): string[] {

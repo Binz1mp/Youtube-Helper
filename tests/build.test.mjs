@@ -62,6 +62,12 @@ test("번들은 minify되고 source map이 없다", () => {
   assert.deepEqual(listFiles(dist).filter((file) => file.endsWith(".map")), []);
 });
 
+test("popup.html은 팝업 번들 하나만 불러온다", () => {
+  const html = fs.readFileSync(path.join(dist, "popup.html"), "utf8");
+  const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(scripts, ["popup.js"]);
+});
+
 test("스토어 zip 루트에 manifest.json이 있고 dist 파일만 담긴다", () => {
   const { version } = readJson(path.join(root, "public", "manifest.json"));
   const zipPath = path.join(root, "release", `youtube-helper-${version}.zip`);
