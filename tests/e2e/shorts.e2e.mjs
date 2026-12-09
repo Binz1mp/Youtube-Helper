@@ -152,6 +152,25 @@ async function checkNormalProfile(profile) {
       buttons = await page.evaluate(() => document.querySelectorAll("#youtube-helper-actions button").length).catch(() => 0);
     }
     check("normal: the viewing tools still load next to the document_start script", buttons > 0, `buttons=${buttons}`);
+    // The inline copies forward clicks to these original buttons.
+    const related = "#youtube-helper-actions .related_collapse_button";
+    const relatedIs = (hidden) => page.waitForFunction((selector, hidden) => {
+      const isHidden = Boolean(document.querySelector("ytd-watch-flexy #related.yh-related-hidden"));
+      return isHidden === hidden && document.querySelector(selector)?.getAttribute("aria-pressed") === String(hidden);
+    }, { timeout: 10000 }, related, hidden).then(() => true, () => false);
+    const clickRelated = () => page.evaluate((selector) => document.querySelector(selector).click(), related);
+    const enabled = await page.waitForFunction((selector) => document.querySelector(selector)?.disabled === false,
+      { timeout: 15000 }, related).then(() => true, () => false);
+    let hiddenAfterClick = false;
+    let shownAfterSecondClick = false;
+    if (enabled) {
+      await clickRelated();
+      hiddenAfterClick = await relatedIs(true);
+      await clickRelated();
+      shownAfterSecondClick = await relatedIs(false);
+    }
+    check("toolbar: 관련 영상 버튼이 설정을 저장하고 화면에 반영한다", enabled && hiddenAfterClick && shownAfterSecondClick,
+      `enabled=${enabled} hidden=${hiddenAfterClick} shownAgain=${shownAfterSecondClick}`);
     // Loading the extension counts as an install, so the background opens the update notes.
     const pages = (await browser.pages()).map((tab) => tab.url());
     check("install: 업데이트 노트 탭이 열린다", pages.some((url) => /\/updatenote\/update_(en|ko)\.html$/.test(url)), pages.join(" "));

@@ -13,15 +13,7 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": [
-        "settings.js",
-        "script_main/content-script.js",
-        "script_main/button_removerightblank.js",
-        "script_main/button_hover.js",
-        "script_main/function_captions.js",
-        "script_main/button_pip.js",
-        "script_main/button_top.js"
-      ],
+      "js": ["content-main.js"],
       "css" : ["css_main/style-injector.css"]
     }
 ],

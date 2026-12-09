@@ -68,6 +68,12 @@ test("Shorts 번들이 document_start에서 실행된다", () => {
   assert.equal(first.run_at, "document_start");
 });
 
+test("dist에는 번들 4개만 스크립트로 들어간다", () => {
+  const scripts = listFiles(dist).filter((file) => file.endsWith(".js"));
+  assert.deepEqual(scripts, ["background.js", "content-main.js", "content-start.js", "popup.js"]);
+  assert.deepEqual(manifest.content_scripts.map((script) => script.js), [["content-start.js"], ["content-main.js"]]);
+});
+
 test("popup.html은 팝업 번들 하나만 불러온다", () => {
   const html = fs.readFileSync(path.join(dist, "popup.html"), "utf8");
   const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
